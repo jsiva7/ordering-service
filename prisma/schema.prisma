@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id         String     @id @default(uuid())
+  name       String
+  createdAt  DateTime   @default(now()) @map("created_at")
+  categories Category[]
+  menuItems  MenuItem[]
+  orders     Order[]
+
+  @@map("merchants")
+}
+
+model Category {
+  id         String     @id @default(uuid())
+  merchantId String     @map("merchant_id")
+  merchant   Merchant   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  name       String
+  sortOrder  Int        @default(0) @map("sort_order")
+  menuItems  MenuItem[]
+
+  @@index([merchantId])
+  @@map("categories")
+}
+
+model MenuItem {
+  id          String      @id @default(uuid())
+  merchantId  String      @map("merchant_id")
+  merchant    Merchant    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  categoryId  String      @map("category_id")
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  description String?
+  priceCents  Int         @map("price_cents")
+  currency    String      @default("MYR")
+  isAvailable Boolean     @default(true) @map("is_available")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  orderItems  OrderItem[]
+
+  @@index([merchantId])
+  @@index([categoryId])
+  @@map("menu_items")
+}
+
+enum OrderStatus {
+  received
+  preparing
+  ready
+  completed
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  merchantId   String      @map("merchant_id")
+  merchant     Merchant    @relation(fields: [merchantId], references: [id])
+  customerName String?     @map("customer_name")
+  status       OrderStatus @default(received)
+  totalCents   Int         @map("total_cents")
+  currency     String      @default("MYR")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  items        OrderItem[]
+
+  @@index([merchantId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String   @id @default(uuid())
+  orderId        String   @map("order_id")
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String   @map("menu_item_id")
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  name           String
+  unitPriceCents Int      @map("unit_price_cents")
+  quantity       Int
+  lineTotalCents Int      @map("line_total_cents")
+
+  @@index([orderId])
+  @@map("order_items")
+}

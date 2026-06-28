@@ -1,0 +1,50 @@
+{
+  "name": "zus-ordering-service",
+  "version": "1.0.0",
+  "description": "Menu management and order placement service for a single F&B merchant",
+  "license": "MIT",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
+    "dev": "tsx watch src/server.ts",
+    "dev:worker": "tsx watch src/worker.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint --config oxlint.json",
+    "prisma:generate": "prisma generate",
+    "prisma:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@fastify/swagger": "^9.7.0",
+    "@fastify/swagger-ui": "^5.2.6",
+    "@prisma/client": "^6.2.1",
+    "bullmq": "^5.34.6",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.8.5",
+    "fastify-type-provider-zod": "^7.0.0",
+    "ioredis": "^5.4.2",
+    "pino": "^9.6.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "oxlint": "^1.65.0",
+    "pino-pretty": "^13.0.0",
+    "prisma": "^6.2.1",
+    "tsc-alias": "^1.8.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

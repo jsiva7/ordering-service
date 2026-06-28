@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn",
+    "style": "off"
+  },
+  "rules": {
+    "no-console": "warn",
+    "no-async-endpoint-handlers": "off"
+  },
+  "overrides": [
+    {
+      "files": ["prisma/**/*.ts"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["src/domain/**/*.ts", "src/port/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@infra/*", "**/infra/*"],
+                "message": "domain and port layers must not import @infra/* — define a port method and have the adapter implement it"
+              },
+              {
+                "group": ["@prisma/client", "pg", "postgres"],
+                "message": "domain and port layers must not import database drivers"
+              },
+              {
+                "group": ["bullmq", "ioredis"],
+                "message": "domain and port layers must not import the queue — go through a port"
+              },
+              {
+                "group": ["fastify", "@fastify/*"],
+                "message": "domain and port layers must not import the HTTP framework"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
